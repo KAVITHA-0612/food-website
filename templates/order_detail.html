@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Order Receipt #{{ order['order_id'] }} | FoodieHub</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #fff8f0;
+            padding: 30px 15px;
+            color: #333;
+        }
+        .receipt-box {
+            max-width: 600px;
+            margin: auto;
+            background: white;
+            padding: 30px;
+            border-radius: 14px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+        }
+        .header {
+            text-align: center;
+            border-bottom: 2px dashed #ddd;
+            padding-bottom: 15px;
+            margin-bottom: 20px;
+        }
+        .header h1 {
+            color: #ff6b35;
+            margin: 0;
+        }
+        .info p {
+            margin: 6px 0;
+            font-size: 15px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+        th, td {
+            padding: 12px 8px;
+            border-bottom: 1px solid #eee;
+            text-align: left;
+        }
+        th {
+            background: #fff3e8;
+        }
+        .total-row {
+            text-align: right;
+            font-size: 20px;
+            font-weight: bold;
+            color: #ff6b35;
+            margin-top: 15px;
+        }
+        .actions {
+            margin-top: 25px;
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+        }
+        .btn {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            text-decoration: none;
+            text-align: center;
+        }
+        .back-btn { background: #eee; color: #333; }
+        .print-btn { background: #ff6b35; color: white; }
+
+        @media print {
+            .actions { display: none; }
+            body { background: white; }
+            .receipt-box { box-shadow: none; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="receipt-box">
+    <div class="header">
+        <h1>🍔 FoodieHub Receipt</h1>
+        <p>Order #{{ order['order_id'] }} • {{ order['order_date'] }}</p>
+    </div>
+
+    <div class="info">
+        <p><strong>Customer Name:</strong> {{ order['customer_name'] }}</p>
+        <p><strong>Phone Number:</strong> {{ order['phone'] }}</p>
+        <p><strong>Delivery Address:</strong> {{ order['address'] }}</p>
+        <p><strong>Order Status:</strong> {{ order['status'] }}</p>
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Item</th>
+                <th>Price</th>
+                <th>Qty</th>
+                <th>Subtotal</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in items %}
+            <tr>
+                <td>{{ item['food_name'] }}</td>
+                <td>₹{{ item['price'] }}</td>
+                <td>{{ item['quantity'] }}</td>
+                <td>₹{{ item['price'] * item['quantity'] }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <div class="total-row">
+        Grand Total: ₹{{ order['total_amount'] }}
+    </div>
+
+    <div class="actions">
+        <a href="/orders" class="btn back-btn">← Back to Orders</a>
+        <button onclick="window.print()" class="btn print-btn">🖨️ Print Receipt</button>
+    </div>
+</div>
+
+</body>
+</html>

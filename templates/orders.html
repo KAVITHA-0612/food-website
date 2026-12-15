@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FoodieHub - Orders</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #fff8f0;
+            margin: 0;
+            padding: 20px;
+            color: #333;
+        }
+
+        header {
+            background: #ff6b35;
+            color: white;
+            padding: 20px;
+            text-align: center;
+            border-radius: 12px;
+        }
+
+        h1 {
+            margin: 0;
+        }
+
+        .back-btn {
+            display: inline-block;
+            margin-top: 15px;
+            background: white;
+            color: #ff6b35;
+            padding: 10px 18px;
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: bold;
+        }
+
+        .orders-container {
+            max-width: 900px;
+            margin: 30px auto;
+        }
+
+        .order-card {
+            background: white;
+            padding: 22px;
+            margin-bottom: 25px;
+            border-radius: 12px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+        }
+
+        .order-card h2 {
+            color: #ff6b35;
+        }
+
+        .item {
+            padding: 10px 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        .total {
+            font-size: 18px;
+            font-weight: bold;
+            margin-top: 15px;
+        }
+
+        .status {
+            margin-top: 15px;
+            padding: 8px 12px;
+            border-radius: 8px;
+            display: inline-block;
+            font-weight: bold;
+        }
+
+        .Pending {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .Preparing {
+            background: #dbeafe;
+            color: #1d4ed8;
+        }
+
+        .Delivered {
+            background: #d1fae5;
+            color: #047857;
+        }
+
+        form {
+            margin-top: 20px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: center;
+        }
+
+        select {
+            padding: 10px;
+            border-radius: 8px;
+            border: 1px solid #ccc;
+        }
+
+        button {
+            padding: 10px 18px;
+            border: none;
+            background: #ff6b35;
+            color: white;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        button:hover {
+            background: #e85a24;
+        }
+
+        .empty {
+            text-align: center;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <h1>🍔 FoodieHub Orders</h1>
+        <a href="/" class="back-btn">← Back to Home</a>
+    </header>
+
+    <div class="orders-container">
+
+        <!-- Dashboard Summary Cards -->
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-bottom: 25px;">
+            <div style="background: white; padding: 20px; border-radius: 12px; text-align: center; box-shadow: 0 3px 10px rgba(0,0,0,0.08);">
+                <p style="margin: 0; color: #777; font-size: 14px;">Total Orders</p>
+                <h2 style="margin: 8px 0 0; color: #ff6b35; font-size: 28px;">{{ total_orders }}</h2>
+            </div>
+
+            <div style="background: white; padding: 20px; border-radius: 12px; text-align: center; box-shadow: 0 3px 10px rgba(0,0,0,0.08);">
+                <p style="margin: 0; color: #777; font-size: 14px;">Pending Orders</p>
+                <h2 style="margin: 8px 0 0; color: #d97706; font-size: 28px;">{{ pending_orders }}</h2>
+            </div>
+
+            <div style="background: white; padding: 20px; border-radius: 12px; text-align: center; box-shadow: 0 3px 10px rgba(0,0,0,0.08);">
+                <p style="margin: 0; color: #777; font-size: 14px;">Total Revenue</p>
+                <h2 style="margin: 8px 0 0; color: #047857; font-size: 28px;">₹{{ total_revenue }}</h2>
+            </div>
+        </div>
+
+        <!-- Search & Filter Bar -->
+        <div style="display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 20px; justify-content: space-between;">
+            <input type="text" id="order-search" onkeyup="filterOrders()" 
+                   placeholder="Search by Order ID, Name, or Phone..." 
+                   style="flex: 1; min-width: 220px; padding: 12px; border-radius: 8px; border: 1px solid #ccc;">
+
+            <select id="status-filter" onchange="filterOrders()" 
+                    style="padding: 12px; border-radius: 8px; border: 1px solid #ccc;">
+                <option value="All">All Statuses</option>
+                <option value="Pending">Pending</option>
+                <option value="Preparing">Preparing</option>
+                <option value="Delivered">Delivered</option>
+            </select>
+        </div>
+
+        {% if orders %}
+
+            {% for order in orders %}
+
+                <div class="order-card" id="order-{{ order['order_id'] }}">
+
+                    <h2>Order #{{ order['order_id'] }}</h2>
+
+                    <p>
+                        <strong>Date:</strong>
+                        {{ order['order_date'] }}
+                    </p>
+                    <p><strong>Customer:</strong> {{ order['customer_name'] }} ({{ order['phone'] }})</p>
+                    <p><strong>Address:</strong> {{ order['address'] }}</p>
+
+                    <h3>Ordered Items</h3>
+
+                    {% for item in order_items %}
+                        {% if item['order_id'] == order['order_id'] %}
+
+                            <div class="item">
+                                <strong>{{ item['food_name'] }}</strong>
+                                <br>
+                                Price: ₹{{ item['price'] }}
+                                <br>
+                                Quantity: {{ item['quantity'] }}
+                                <br>
+                                Subtotal: ₹{{ item['price'] * item['quantity'] }}
+                            </div>
+
+                        {% endif %}
+                    {% endfor %}
+
+                    <div class="total">
+                        Total: ₹{{ order['total_amount'] }}
+                    </div>
+
+                    <div class="status {{ order['status'] }}">
+                        Current Status: {{ order['status'] }}
+                    </div>
+
+                    <!-- View Receipt Button -->
+                    <div style="margin-top: 12px;">
+                        <a href="/order/{{ order['order_id'] }}" 
+                           style="display: inline-block; padding: 8px 14px; background: #333; color: white; text-decoration: none; border-radius: 8px; font-size: 14px; font-weight: bold;">
+                            🧾 View Receipt
+                        </a>
+                    </div>
+
+                    <!-- UPDATE ORDER STATUS FORM -->
+                    <form action="/update_status/{{ order['order_id'] }}" method="POST">
+
+                        <label for="status-{{ order['order_id'] }}">
+                            Update Status:
+                        </label>
+
+                        <select name="status" id="status-{{ order['order_id'] }}">
+                            <option value="Pending" {% if order['status'] == 'Pending' %}selected{% endif %}>
+                                Pending
+                            </option>
+                            <option value="Preparing" {% if order['status'] == 'Preparing' %}selected{% endif %}>
+                                Preparing
+                            </option>
+                            <option value="Delivered" {% if order['status'] == 'Delivered' %}selected{% endif %}>
+                                Delivered
+                            </option>
+                        </select>
+
+                        <button type="submit">Update Order</button>
+
+                    </form>
+
+                    <!-- DELETE ORDER FORM -->
+                    <form action="/delete_order/{{ order['order_id'] }}" method="POST" 
+                          onsubmit="return confirm('Are you sure you want to delete Order #{{ order['order_id'] }}?');"
+                          style="margin-top: 10px;">
+                        <button type="submit" style="background: #dc3545;">🗑️ Delete Order</button>
+                    </form>
+
+                </div>
+
+            {% endfor %}
+
+        {% else %}
+
+            <div class="empty">
+                <h2>No orders yet!</h2>
+                <p>Your customer orders will appear here.</p>
+            </div>
+
+        {% endif %}
+
+    </div>
+
+    <script>
+    function filterOrders() {
+        const searchText = document.getElementById("order-search").value.toLowerCase();
+        const selectedStatus = document.getElementById("status-filter").value;
+        const cards = document.querySelectorAll(".order-card");
+
+        cards.forEach(card => {
+            const cardText = card.innerText.toLowerCase();
+            const statusEl = card.querySelector(".status");
+            const matchesSearch = cardText.includes(searchText);
+            const matchesStatus = (selectedStatus === "All") || (statusEl && statusEl.classList.contains(selectedStatus));
+
+            card.style.display = (matchesSearch && matchesStatus) ? "block" : "none";
+        });
+    }
+    </script>
+
+</body>
+</html>
